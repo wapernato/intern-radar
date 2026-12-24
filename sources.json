@@ -1,0 +1,606 @@
+[
+  {
+    "company": "Сбербанк",
+    "label": "Программы стажировок",
+    "url": "https://student.sber.ru/internship"
+  },
+  {
+    "company": "Сбербанк",
+    "label": "Вакансии для стажеров",
+    "url": "https://rabota.sber.ru/search/?query=%D0%A1%D1%82%D0%B0%D0%B6%D0%B5%D1%80"
+  },
+  {
+    "company": "ВКонтакте",
+    "label": "Программа стажировок",
+    "url": "https://internship.vk.company/internship"
+  },
+  {
+    "company": "ВКонтакте",
+    "label": "Все вакансии для молодых специалистов",
+    "url": "https://internship.vk.company/vacancy"
+  },
+  {
+    "company": "Тинькофф",
+    "label": "Программа стажировок",
+    "url": "https://education.tbank.ru/start/"
+  },
+  {
+    "company": "Тинькофф",
+    "label": "Все junior вакансии",
+    "url": "https://www.tbank.ru/career/vacancies/it/?tcareer_it_experience_grade=tcareer-it-experience-junior"
+  },
+  {
+    "company": "OZON",
+    "label": "Программа стажировок Ozon Tech",
+    "url": "https://ozon.tech/routestart"
+  },
+  {
+    "company": "OZON",
+    "label": "Программа стажировок Ozon Camp",
+    "url": "https://ozoncamp.pro/"
+  },
+  {
+    "company": "OZON",
+    "label": "Все вакансии для стажеров",
+    "url": "https://career.ozon.ru/vacancy/?level=%D0%A1%D1%82%D0%B0%D0%B6%D0%B5%D1%80"
+  },
+  {
+    "company": "Авито",
+    "label": "Программа стажировок",
+    "url": "https://start.avito.ru/"
+  },
+  {
+    "company": "Авито",
+    "label": "Все вакансии для стажеров",
+    "url": "https://career.avito.com/vacancies/?q=&action=filter&trainee=Y"
+  },
+  {
+    "company": "Альфа-Банк",
+    "label": "Программа стажировок I Choose Alfa",
+    "url": "https://alfabank.ru/alfafuture/ichoosealfa/"
+  },
+  {
+    "company": "Альфа-Банк",
+    "label": "Все IT вакансии",
+    "url": "https://digital.alfabank.ru/vacancies"
+  },
+  {
+    "company": "Лаборатория Касперского",
+    "label": "Программа стажировок SafeBoard",
+    "url": "https://safeboard.kaspersky.ru/"
+  },
+  {
+    "company": "Лаборатория Касперского",
+    "label": "Все вакансии",
+    "url": "https://careers.kaspersky.ru/vacancy"
+  },
+  {
+    "company": "Крок",
+    "label": "Программа стажировок",
+    "url": "https://internship.croc.ru/"
+  },
+  {
+    "company": "Крок",
+    "label": "Все вакансии для начинающих специалистов",
+    "url": "https://careers.croc.ru/vacancies/?EXPERIENCE=ltDbP3Ar"
+  },
+  {
+    "company": "Крок",
+    "label": "Все вакансии",
+    "url": "https://careers.croc.ru/vacancies/"
+  },
+  {
+    "company": "X5 Tech",
+    "label": "Программа стажировок",
+    "url": "https://techcrew.start.x5.ru/"
+  },
+  {
+    "company": "X5 Tech",
+    "label": "Все вакансии",
+    "url": "https://x5.tech/vacancy"
+  },
+  {
+    "company": "Selectel",
+    "label": "Программа стажировок",
+    "url": "https://selectel.ru/careers/internships"
+  },
+  {
+    "company": "Selectel",
+    "label": "Все вакансии для стажеров",
+    "url": "https://selectel.ru/careers/all/?code=start"
+  },
+  {
+    "company": "Selectel",
+    "label": "Все вакансии",
+    "url": "https://selectel.ru/careers/all/"
+  },
+  {
+    "company": "СКБ Контур",
+    "label": "Программа стажировок",
+    "url": "https://kontur.ru/education/internship"
+  },
+  {
+    "company": "СКБ Контур",
+    "label": "Все IT вакансии",
+    "url": "https://kontur.ru/career/vacancies"
+  },
+  {
+    "company": "Wildberries",
+    "label": "Программы стажировок",
+    "url": "https://career.wb.ru/intern"
+  },
+  {
+    "company": "Wildberries",
+    "label": "Курсы WB Техношкола",
+    "url": "https://tech.wildberries.ru"
+  },
+  {
+    "company": "Wildberries",
+    "label": "Все вакансии",
+    "url": "https://career.wb.ru/vacancies"
+  },
+  {
+    "company": "МТС",
+    "label": "Программы стажировок",
+    "url": "https://job.mts.ru/programs"
+  },
+  {
+    "company": "МТС",
+    "label": "Все вакансии для стажеров",
+    "url": "https://job.mts.ru/vacancies?cat=rabota-v-it&workopts=is_internship"
+  },
+  {
+    "company": "МТС",
+    "label": "Все IT вакансии",
+    "url": "https://job.mts.ru/jobs/list/rabota-v-it"
+  },
+  {
+    "company": "ВТБ",
+    "label": "Все программы и стажировки",
+    "url": "https://vtbcareer.com/internship/"
+  },
+  {
+    "company": "ВТБ",
+    "label": "Программа стажировок IT Юниор",
+    "url": "https://rabota.vtb.ru/internship/it-yunior/"
+  },
+  {
+    "company": "ВТБ",
+    "label": "Все IT вакансии для стажеров",
+    "url": "https://rabota-vtb.ru/career?experience=noExperience&department=vtb-4181-teh"
+  },
+  {
+    "company": "ВТБ",
+    "label": "Все IT вакансии",
+    "url": "https://rabota-vtb.ru/career?department=vtb-4181-teh"
+  },
+  {
+    "company": "Tele2",
+    "label": "Программа стажировок",
+    "url": "https://intern.t2.ru"
+  },
+  {
+    "company": "Tele2",
+    "label": "Все вакансии",
+    "url": "https://msk.t2.ru/about/career/vacancies"
+  },
+  {
+    "company": "ecom.tech (ex. Самокат)",
+    "label": "Программа стажировок",
+    "url": "https://ecom.tech/internships"
+  },
+  {
+    "company": "ecom.tech (ex. Самокат)",
+    "label": "Все вакансии",
+    "url": "https://ecom.tech/vacancies"
+  },
+  {
+    "company": "Positive technologies",
+    "label": "Программа стажировок",
+    "url": "https://pt-start.ptsecurity.com"
+  },
+  {
+    "company": "Positive technologies",
+    "label": "Все вакансии",
+    "url": "https://ptsecurity.com/ru-ru/about/vacancy/"
+  },
+  {
+    "company": "T1",
+    "label": "Программа стажировок",
+    "url": "https://career.t1.ru/debut/internship",
+    "note": "24.12.2026 · На сайте Т1 набор закрыт по пяти направлениям. Это последняя ручная проверка."
+  },
+  {
+    "company": "T1",
+    "label": "Вакансии для стажеров",
+    "url": "https://career.t1.ru/vacancies?label=internship"
+  },
+  {
+    "company": "T1",
+    "label": "Вакансии без опыта",
+    "url": "https://career.t1.ru/vacancies?experience=noExperience"
+  },
+  {
+    "company": "T1",
+    "label": "Все вакансии",
+    "url": "https://career.t1.ru/vacancies"
+  },
+  {
+    "company": "Магнит Tech",
+    "label": "Программа стажировок",
+    "url": "https://magnit.tech/internship"
+  },
+  {
+    "company": "Магнит Tech",
+    "label": "Вакансии для начинающих",
+    "url": "https://magnit.tech/vacancies?for_beginners=1"
+  },
+  {
+    "company": "Магнит Tech",
+    "label": "Все вакансии",
+    "url": "https://magnit.tech/vacancies"
+  },
+  {
+    "company": "Билайн",
+    "label": "Программа стажировок",
+    "url": "https://job.beeline.ru/internship"
+  },
+  {
+    "company": "Билайн",
+    "label": "Вакансии для стажеров",
+    "url": "https://job.beeline.ru/vacancies?internship=true"
+  },
+  {
+    "company": "Билайн",
+    "label": "Все IT вакансии",
+    "url": "https://job.beeline.ru/vacancies?roles=role_050&roles=role_003&roles=role_001&roles=role_002&roles=role_046&roles=role_148&roles=role_045&roles=role_147&roles=role_054&roles=role_057&roles=role_055&roles=role_052&roles=role_043&roles=role_053&roles=role_048&roles=role_049&roles=role_051&roles=specialization_01&roles=specialization_06"
+  },
+  {
+    "company": "Островок",
+    "label": "Все вакансии",
+    "url": "https://career.ostrovok.ru/vacancy"
+  },
+  {
+    "company": "Островок",
+    "label": "Все IT вакансии",
+    "url": "https://career.ostrovok.ru/vacancy/?did=61"
+  },
+  {
+    "company": "HeadHunter",
+    "label": "Программа стажировок",
+    "url": "https://start.hh.ru"
+  },
+  {
+    "company": "HeadHunter",
+    "label": "Все вакансии",
+    "url": "https://hh.ru/employer/1455"
+  },
+  {
+    "company": "Ланит",
+    "label": "Программа стажировок",
+    "url": "https://hh.ru/employer/733?customDomain=1#students"
+  },
+  {
+    "company": "Ланит",
+    "label": "Все вакансии",
+    "url": "https://hh.ru/employer/733"
+  },
+  {
+    "company": "Райффайзен Банк",
+    "label": "Программа стажировок",
+    "url": "https://career.raiffeisen.ru/start"
+  },
+  {
+    "company": "Мегафон",
+    "label": "Все IT стажировки",
+    "url": "https://job.megafon.ru/vacancy/all/it-reshenia?experienceId=1"
+  },
+  {
+    "company": "Мегафон",
+    "label": "Все IT вакансии",
+    "url": "https://job.megafon.ru/vacancy/all/it-reshenia"
+  },
+  {
+    "company": "IBS",
+    "label": "Программа стажировок",
+    "url": "https://technodrom.ru/catalog/internship/"
+  },
+  {
+    "company": "IBS",
+    "label": "Все вакансии",
+    "url": "https://ibs.ru/career/jobs/"
+  },
+  {
+    "company": "Okkam",
+    "label": "Программа стажировок",
+    "url": "https://hr.okkam.group/internship"
+  },
+  {
+    "company": "Okkam",
+    "label": "Все вакансии",
+    "url": "https://hh.ru/employer/6528"
+  },
+  {
+    "company": "1С",
+    "label": "Центр молодых специалистов фирмы \"1С\"",
+    "url": "https://student.1c.ru/?page=tsentr-molodykh-spetsialistov-firmy-1s"
+  },
+  {
+    "company": "1С",
+    "label": "Стажерские программы в фирме \"1С\"",
+    "url": "https://student.1c.ru/?page=stazhirovka-v-firme-1s"
+  },
+  {
+    "company": "1С",
+    "label": "Стажировки и вакансии в партнерской сети «1С»",
+    "url": "https://student.1c.ru/?page=stazhirovki-i-vakansii-v-partnerskoy-seti-1s"
+  },
+  {
+    "company": "Леста Игры",
+    "label": "Леста Академия",
+    "url": "https://lestagamesacademy.ru"
+  },
+  {
+    "company": "Леста Игры",
+    "label": "Все вакансии",
+    "url": "https://join.lesta.team/?location_ids=2%2C1"
+  },
+  {
+    "company": "2GIS",
+    "label": "Все вакансии",
+    "url": "https://job.2gis.ru"
+  },
+  {
+    "company": "Aviasales",
+    "label": "Все вакансии",
+    "url": "https://www.aviasales.ru/about/vacancies"
+  },
+  {
+    "company": "DNS Tech",
+    "label": "Все вакансии",
+    "url": "https://www.dns-tech.ru/vacancies"
+  },
+  {
+    "company": "Lamoda",
+    "label": "Программа стажировок",
+    "url": "https://job-lamoda.ru/internship"
+  },
+  {
+    "company": "Lamoda",
+    "label": "Все IT вакансии",
+    "url": "https://job.lamoda.ru/vacancies?dep=it"
+  },
+  {
+    "company": "Золотое яблоко",
+    "label": "Все IT вакансии",
+    "url": "https://job.goldapple.ru/it"
+  },
+  {
+    "company": "Cloud.ru",
+    "label": "Все вакансии",
+    "url": "https://cloud.ru/career/vacancies"
+  },
+  {
+    "company": "JetBrains",
+    "label": "Программа стажировок",
+    "url": "https://internship.jetbrains.com/"
+  },
+  {
+    "company": "Тинькофф",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/78638?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "OZON",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/2180?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "Альфа-Банк",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/80?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "Крок",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/2987?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "Selectel",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/633069?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "СКБ Контур",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/41862?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "Wildberries",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/87021?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "ВТБ",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/4181?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "Tele2",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/4219?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "ecom.tech (ex. Самокат)",
+    "label": "Разработчики · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=5488399&area=1&professional_role=96",
+    "backup": "dev"
+  },
+  {
+    "company": "Positive technologies",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/26624?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "T1",
+    "label": "Вакансии Т1 · Россия · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=4649269&area=113",
+    "backup": "ru"
+  },
+  {
+    "company": "IBS",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/139?tab=VACANCIES",
+    "backup": true
+  },
+  {
+    "company": "DNS Tech",
+    "label": "Разработчики DNS · Россия · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=1025275&area=113&professional_role=96",
+    "backup": "ru"
+  },
+  {
+    "company": "Тинькофф",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=78638&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "OZON",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=2180&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "Альфа-Банк",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=80&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "Крок",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=2987&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "Selectel",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=633069&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "СКБ Контур",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=41862&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "Wildberries",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=87021&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "ВТБ",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=4181&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "Tele2",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=4219&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "ecom.tech (ex. Самокат)",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=5488399&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "Positive technologies",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=26624&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "T1",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=4649269&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "IBS",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=139&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "DNS Tech",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=1025275&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "2GIS",
+    "url": "https://job.2gis.ru/vacancies?noExperience=1",
+    "label": "Старт карьеры"
+  },
+  {
+    "company": "2GIS",
+    "url": "https://job.2gis.ru/vacancies",
+    "label": "Каталог вакансий"
+  },
+  {
+    "company": "JetBrains",
+    "url": "https://internship.jetbrains.com/admissions",
+    "label": "Наборы на стажировки"
+  },
+  {
+    "company": "Райффайзен Банк",
+    "url": "https://career.raiffeisen.ru/dgtl",
+    "label": "ИТ и разработка"
+  },
+  {
+    "company": "1С",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/882?tab=VACANCIES&area=1",
+    "backup": true
+  },
+  {
+    "company": "1С",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=882&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "2GIS",
+    "label": "Вакансии работодателя на hh.ru",
+    "url": "https://hh.ru/employer/64174?tab=VACANCIES&area=1",
+    "backup": true
+  },
+  {
+    "company": "2GIS",
+    "label": "Стажёры · Москва · hh.ru",
+    "url": "https://hh.ru/search/vacancy?employer_id=64174&area=1&search_field=name&text=%D1%81%D1%82%D0%B0%D0%B6%D0%B5%D1%80",
+    "backup": "intern"
+  },
+  {
+    "company": "T1",
+    "url": "https://career.habr.com/companies/t1-integration/vacancies",
+    "label": "Т1 Интеграция · Хабр Карьера",
+    "backup": "habr-t1"
+  }
+]
