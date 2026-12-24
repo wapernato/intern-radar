@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Радар · Стажировки</title><link rel="stylesheet" href="/app.css">
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<script defer src="/app.js"></script></head>
+<body><main>
+
+<div id="wait">Загружаю вакансии…</div>
+<div id="app" hidden>
+<div id="hero"><header><div class="brand"><svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="17" fill="#7053ff"/><g stroke="white" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M29 18a11 11 0 1 1-11-11M24 18a6 6 0 1 1-6-6M18 18l9-10"/></g></svg><div>Радар<div id="stamp"></div></div></div>
+<button id="notify" hidden aria-label="Уведомления">Уведомления</button><button id="reload" aria-label="Обновить каталог"></button></header>
+<div class="tools"><label id="searchBox"><span id="glass"></span><input id="query" type="search" placeholder="Поиск по вакансиям" aria-label="Поиск"></label><button id="filters" aria-label="Фильтры"></button></div>
+</div><div id="profileInfo" hidden></div><div id="tabs"></div><button id="personal" hidden></button><div class="picks"><select id="quick" aria-label="Выбор направления"></select><select id="grade" aria-label="Грейд"></select></div><select hidden id="language" aria-label="Язык программирования"></select><div id="chips"></div>
+<div class="bar"><h1 id="heading"></h1><strong id="total"></strong><select id="order" aria-label="Сортировка"><option value="">По дате</option><option value="up">Грейд ↑</option><option value="down">Грейд ↓</option></select><button id="reset">Сбросить</button></div>
+<section id="cards"></section><button hidden id="more">Показать ещё</button>
+</div></main>
+<nav id="nav" hidden></nav><dialog id="sheet"><div class="grip"></div><div id="inside"></div></dialog>
+<div id="toast" role="status" hidden></div></body></html>
