@@ -1,0 +1,60 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Радар стажировок</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#142747;font:16px/1.5 system-ui}main{max-width:1080px;padding:32px 20px;margin:auto}
+header,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font-size:20px;letter-spacing:-.6px}header b::before{content:'◉';color:#0a9477;margin-right:8px}h1{font-size:clamp(28px,5vw,44px);line-height:1.13;letter-spacing:-1px;margin:32px 0 12px}
+small,p{color:#536784}small{font-size:14px}nav{justify-content:start;margin:28px 0 16px}
+input,select,button{padding:12px 16px;border:1px solid #d7dfee;border-radius:12px;font:inherit;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:#15375a;color:white}button:hover{border-color:#137b74}select,input{flex:1;min-width:min(100%,260px)}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px}
+article,details{background:white;border:1px solid #dfe6f3;padding:20px;border-radius:16px;overflow-wrap:anywhere}article{display:flex;flex-direction:column;gap:10px}article b{color:#087663;font-size:14px}
+a{color:#1e4faf;text-decoration:none}a:hover{text-decoration:underline}article a{font-size:18px;font-weight:600;line-height:1.36}article small{margin-top:auto}details{margin:18px 0;padding:16px}summary{cursor:pointer;font-weight:600}details div{padding-top:12px}details small{display:block}.bad{color:#a34824}
+</style>
+<main><header><b>Радар стажировок</b><small id="date"></small></header>
+<nav><button id="focus">Мои стажировки</button><button id="all">Вакансии компаний</button></nav>
+<div class="tools"><select id="company" aria-label="Компания"></select><input id="query" type="search" placeholder="Поиск по названию или компании" aria-label="Поиск"></div>
+<h1 id="heading"></h1><p id="subtitle"></p>
+<details id="sources"><summary id="status"></summary><div id="sites"></div></details>
+<section id="cards"></section><p id="empty"></p>
+</main><script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const companies=Object.keys(data.companies).sort((a,b)=>a.localeCompare(b,'ru'));
+$('date').textContent='Проверка · '+data.stamp;
+$('company').add(new Option('Все компании ('+companies.length+')',''));
+for(const c of companies) $('company').add(new Option(c,c));
+let catalog=false;
+function add(parent,tag,text,url){
+ const el=document.createElement(tag);el.textContent=text;
+ if(url && url.startsWith('https://')){el.href=url;el.target='_blank';el.rel='noopener noreferrer'}
+ parent.append(el);return el
+}
+function draw(){
+ const name=$('company').value,q=$('query').value.trim().toLowerCase();
+ const selected=name?[name]:companies;
+ $('focus').setAttribute('aria-pressed',!catalog);$('all').setAttribute('aria-pressed',catalog);
+ $('heading').textContent=name||(catalog?'Вакансии компаний':'ML, Data Science и AQA');
+ const results=catalog?selected.flatMap(company=>Object.values(data.companies[company].jobs).map(([title,url])=>({company,title,url}))):data.matches.filter(x=>!name||name===x.company);
+ const filtered=results.filter(x=>(x.company+' '+x.title).toLowerCase().includes(q));
+ $('subtitle').textContent='Показано '+filtered.length+' из '+results.length+' · '+(catalog?'Вакансии и программы с доступных страниц. На hh.ru часть карточек зависит от региона. Полный список смотри на сайте компании.':'Совпадения по твоим направлениям. Уточни сроки и формат работы у компании.');
+ if(name && data.companies[name].note) $('subtitle').textContent=data.companies[name].note;
+ $('cards').replaceChildren();$('sites').replaceChildren();
+ for(const x of filtered){
+   const el=add($('cards'),'article','');add(el,'b',x.company);add(el,'a',x.title+' ↗',x.url);
+   add(el,'small',x.note||new URL(x.url).hostname);
+ }
+ let ok=0,total=0,extra=0,extraOk=0;
+ for(const c of selected)for(const [title,url,good,status] of data.companies[c].sites){
+   total++;if(good)ok++;if(title.includes('hh.ru')){extra++;if(good)extraOk++}
+   const el=add($('sites'),'div','');add(el,'a',c+' · '+title+' ↗',url);
+   add(el,'small',(good?'✓ ':'⚠ ')+status).className=good?'':'bad';
+ }
+ $('status').textContent='Основные страницы · '+(ok-extraOk)+' из '+(total-extra)+(extra?'   /   Дополнительно на hh.ru · '+extraOk+' из '+extra:'');
+ $('sources').open=!!name&&!results.length;
+ $('empty').textContent=filtered.length?'':q?'Ничего не найдено. Попробуй другой запрос.':!ok?'Страницы недоступны для автоматической проверки. Открой ссылки выше.':'Не удалось выделить подходящие карточки. Проверь ссылки выше.';
+}
+function mode(value){catalog=value;$('query').value='';draw()}
+$('focus').onclick=()=>mode(false);$('all').onclick=()=>mode(true);
+$('company').onchange=()=>mode(true);$('query').oninput=draw;draw();
+</script></html>
