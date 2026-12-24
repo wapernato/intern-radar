@@ -1,0 +1,36 @@
+name: IT vacancies every three hours
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: radar-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: vars.ENABLE_SCAN == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: python3 radar.py
+        env:
+          TZ: Europe/Moscow
+      - name: Read current requirements
+        run: python3 details.py
+      - name: Send public catalog
+        env:
+          RADAR_URL: ${{ secrets.RADAR_URL }}
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+        run: |
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 60 \
+            -H "Authorization: Bearer $SYNC_KEY" -H 'Content-Type: application/json' \
+            --data-binary @catalog.json "$RADAR_URL/sync"
