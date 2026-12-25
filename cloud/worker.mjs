@@ -119,6 +119,11 @@ export async function receive(env,u){
  await send(env,body,rows,mid);
  await db.prepare('INSERT OR IGNORE INTO seen(id) VALUES(?)').bind(u.update_id).run();
 }
+export function scanDue(data,now=Date.now()){
+ const latest=data?.syncedAt||Math.max(0,...Object.values(data?.details||{}).map(v=>Date.parse(v.checked)||0));
+ // Allow for a few minutes of runner startup and collection time.
+ return now-latest>=170*60000
+}
 async function sync(env,request){
  const db=env.DB;
  const {data,initial,history=[]}=await request.json();
@@ -129,7 +134,15 @@ async function sync(env,request){
  const allowedGrades=await prefs(db);
  const eligible=new Map(active.map(j=>[j.url,grades(j.title)]).filter(([,gs])=>gs.some(g=>allowedGrades.includes(g))));
  const seen=new Set([...(previous?.known||[]),...(previous?vacancies(previous).map(j=>j.url):[]),...(initial?data.known||[]:[])]);
- for(const j of active)if(data.details?.[j.url])data.details[j.url].firstSeen=previous?.details?.[j.url]?.firstSeen||data.details[j.url].checked;
+ const first=new Map(Object.entries(previous?.firstByUrl||{}));
+ for(const [url,d] of Object.entries(previous?.details||{}))if(!first.has(url)&&d.firstSeen)first.set(url,d.firstSeen);
+ for(const {url} of active){
+  const d=data.details?.[url];
+  if(!d)continue;
+  if(!seen.has(url)&&!first.has(url))first.set(url,d.checked);
+  d.firstSeen=first.get(url)||null;
+ }
+ data.syncedAt=Date.now();
  const writes=[];
  if(previous&&!initial){
   const before=Object.values(previous.companies).flatMap(c=>c.sites).filter(s=>s[2]).length;
@@ -150,6 +163,7 @@ async function sync(env,request){
  if(initial)for(const [title,url,date] of history)writes.push(db.prepare(
   'INSERT INTO user_cards(uid,title,url,applied) VALUES(1,?,?,?) ON CONFLICT(uid,url) DO UPDATE SET applied=excluded.applied').bind(title,url,date));
  data.known=[...new Set([...seen,...active.map(j=>j.url)])].slice(-5000);
+ data.firstByUrl=Object.fromEntries(data.known.filter(u=>first.has(u)).map(u=>[u,first.get(u)]));
  writes.push(db.prepare('INSERT OR REPLACE INTO snapshot(id,catalog) VALUES(1,?)').bind(JSON.stringify(data)));
  writes.push(db.prepare('DELETE FROM seen WHERE created<unixepoch()-604800'));
  await db.batch(writes);
@@ -198,6 +212,9 @@ export default {scheduled(event,env,ctx){ctx.waitUntil(deliver(env))},async fetc
  if(path==='/api')return mini(req,env,read);
  if(req.method==='POST'&&path==='/telegram'&&env.HOOK_SECRET&&req.headers.get('x-telegram-bot-api-secret-token')===env.HOOK_SECRET){
   await receive(env,await req.json());return new Response('ok');
+ }
+ if(req.method==='GET'&&path==='/sync'&&env.SYNC_KEY&&req.headers.get('authorization')==='Bearer '+env.SYNC_KEY){
+  return new Response(scanDue(await read(env.DB))?'run':'skip',{headers:{'cache-control':'no-store'}})
  }
  if(req.method==='POST'&&path==='/sync'&&env.SYNC_KEY&&req.headers.get('authorization')==='Bearer '+env.SYNC_KEY){
   const initial=req.headers.get('x-initial')==='yes';

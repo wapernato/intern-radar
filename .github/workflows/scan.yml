@@ -1,7 +1,7 @@
 name: IT vacancies every three hours
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,19 +14,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - name: Check last successful upload
+        id: due
+        env:
+          RADAR_URL: ${{ secrets.RADAR_URL }}
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+        run: |
+          decision=run
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            decision=$(curl --proto '=https' -fsS --retry 2 --max-time 15 -H "Authorization: Bearer $SYNC_KEY" "$RADAR_URL/sync") || decision=run
+          fi
+          if [ "$decision" = skip ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.due.outputs.skip != 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
+        if: steps.due.outputs.skip != 'true'
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+        if: steps.due.outputs.skip != 'true'
       - run: python3 radar.py
+        if: steps.due.outputs.skip != 'true'
         env:
           TZ: Europe/Moscow
       - name: Read current requirements
+        if: steps.due.outputs.skip != 'true'
         run: python3 details.py
       - name: Send public catalog
+        if: steps.due.outputs.skip != 'true'
         env:
           RADAR_URL: ${{ secrets.RADAR_URL }}
           SYNC_KEY: ${{ secrets.SYNC_KEY }}
