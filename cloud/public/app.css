@@ -134,3 +134,6 @@ article .dates{margin:0;color:var(--green);opacity:1;font-weight:550}#hero:after
 #docError:empty{display:none}
 .docActions{position:sticky;bottom:0;background:var(--paper);padding:8px 0}
 .docActions button{flex:1}
+#tabs{flex-wrap:wrap}
+@media(max-width:480px){#tabs{display:grid;grid-template-columns:auto auto auto auto auto}#tabs button{flex-direction:column;gap:1px;font-size:12px;padding:4px 0}#tabs small{font-size:11px}}
+@media(max-width:355px){#tabs button{font-size:11px}}

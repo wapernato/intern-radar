@@ -59,6 +59,8 @@ async function call(body){
  if(!r.ok)throw Error(r.status===401?'Закрой приложение и снова открой его через меню Telegram.':r.status===409?'Вакансии больше нет в каталоге. Обнови список.':'Не удалось связаться с сервером. Попробуй ещё раз.');
  return r.json()
 }
+const listingDate=j=>Date.parse(j.published)||Date.parse(j.firstSeen)||0;
+const recent=j=>{const age=Date.now()-Date.parse(j.firstSeen);return age>=0&&age<86400000};
 function ingest(jobs,rows){
  const map=new Map(rows.map(r=>[r.url,r]));
  items=jobs.map(j=>{
@@ -74,7 +76,7 @@ function ingest(jobs,rows){
  }
  const states=new Map(rows.map(r=>[r.url,r]));
  items.forEach((j,i)=>{const s=states.get(j.url);j.i=i;j.saved=s?.saved;j.applied=s?.applied;j.skills=j.skills||[];j.requirements=j.requirements||[];j.grades=j.grades||['Не указан'];j.langs=j.role==="Разработка"?languages(j):[]});
- items.sort((a,b)=>(Date.parse(b.published)||0)-(Date.parse(a.published)||0)||Number(!!b.requirements.length)-Number(!!a.requirements.length));
+ items.sort((a,b)=>listingDate(b)-listingDate(a)||Number(!!b.requirements.length)-Number(!!a.requirements.length));
  items.forEach((j,i)=>j.i=i)
 }
 let dbName,original=[],docs=new Map(),localReady=false;
@@ -99,7 +101,7 @@ function base(){
   const key=tab==='applied'?'applied':'saved';
   return items.filter(j=>j[key]&&(tab==="applied"||!j.old)).sort((a,b)=>b[key].localeCompare(a[key]));
  }
- return items.filter(j=>!j.old&&(mode==='all'||(mode==='focus'?matchesFeed(j):mode==='hh'?j.hh:j.intern)))
+ return items.filter(j=>!j.old&&(mode==='all'||(mode==='new'?recent(j):mode==='focus'?matchesFeed(j):mode==='hh'?j.hh:j.intern)))
 }
 function pool(){
  const words=lower($('query').value).split(/\s+/);
@@ -109,13 +111,13 @@ const reqText=j=>j.requirements.length?j.requirements.join(' · '):j.skills.join
 function dates(j,compact=false){
  if(j.old)return '';
  const fmt=(v,time=false)=>new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',...(time?{hour:'2-digit',minute:'2-digit'}:{year:'numeric'})});
- return '<div class="dates">'+[compact?'':j.published?'Опубликовано '+fmt(j.published):'Дата публикации не указана',!compact&&j.checked?'Проверено '+fmt(j.checked,true)+' МСК':'',j.deadline?'Приём до '+fmt(j.deadline,true)+' МСК':''].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
+ return '<div class="dates">'+[compact?'':j.published?'Опубликовано '+fmt(j.published):'Дата публикации не указана',!compact&&j.firstSeen?'В Радаре с '+fmt(j.firstSeen,true)+' МСК':'',!compact&&j.checked?'Проверено '+fmt(j.checked,true)+' МСК':'',j.deadline?'Приём до '+fmt(j.deadline,true)+' МСК':''].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')+'</div>'
 }
 function byline(j){
- const d=j.published||j.checked;
+ const d=(mode==='new'?j.firstSeen:j.published)||j.firstSeen||j.checked;
  if(j.old||!d)return '';
  const date=new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'});
- return '<small>'+(j.published?'Опубликовано ':'Проверено ')+date+'</small>'
+ return '<small>'+(mode!=='new'&&j.published?'Опубликовано ':j.firstSeen?'В Радаре с ':'Проверено ')+date+'</small>'
 }
 function card(j){
  if(tab==="applied")return profileCard(j);
@@ -129,16 +131,16 @@ function draw(){
   const history=base();
   $('profileInfo').innerHTML='<b>Мои отклики · '+history.length+'</b><span>'+history.filter(j=>docs.get(j.url)?.resume||docs.get(j.url)?.file).length+' с резюме · '+history.filter(j=>docs.get(j.url)?.letter).length+' с письмом</span><small>'+esc(storageNotice())+'</small>';
  }
- $('heading').textContent=tab==='feed'?({focus:'Для тебя',hh:'hh.ru',all:'Вакансии',intern:'Стажировки'})[mode]:sections[tab];
+ $('heading').textContent=tab==='feed'?({new:'За 24 часа',focus:'Для тебя',hh:'hh.ru',all:'Вакансии',intern:'Стажировки'})[mode]:sections[tab];
  $('stamp').textContent='Обновлено в '+stamp.slice(-5)+' МСК';
  $('nav').innerHTML=Object.entries(sections).map(([k,t])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+icon(k,22)+t+'</button>').join('');
  $('tabs').hidden=tab==='save'||tab==='applied';
- $('tabs').innerHTML=Object.entries({all:'Все',focus:'Для тебя',intern:'Стажировки',hh:'hh.ru'}).map(([k,t])=>'<button data-mode="'+k+'" class="'+(mode===k?'on':'')+'">'+t+'</button>').join('');
+ $('tabs').innerHTML=Object.entries({all:'Все',new:'Новые',focus:'Для тебя',intern:'Стажировки',hh:'hh.ru'}).map(([k,t])=>'<button data-mode="'+k+'" class="'+(mode===k?'on':'')+'">'+t+'</button>').join('');
  $('personal').hidden=mode!=='focus'||$('tabs').hidden;
  const summary=profile?[...profile.roles,...profile.languages,...profile.grades,...(profile.intern?['Стажировки']:[])].join(' · ')||'Все вакансии':'Стандартная подборка';
  $('personal').innerHTML=icon('filter',18)+'<span>'+esc(summary)+'</span><b>Настроить</b>';
  const available=items.filter(j=>!j.old);
- const countsByMode={all:available.length,focus:available.filter(j=>matchesFeed(j)).length,intern:available.filter(j=>j.intern).length,hh:available.filter(j=>j.hh).length};
+ const countsByMode={all:available.length,new:available.filter(recent).length,focus:available.filter(j=>matchesFeed(j)).length,intern:available.filter(j=>j.intern).length,hh:available.filter(j=>j.hh).length};
  for(const btn of $('tabs').children){
   btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
   btn.innerHTML+='<small>'+countsByMode[btn.dataset.mode]+'</small>'
@@ -164,6 +166,7 @@ function draw(){
  if(grade)jobs=jobs.filter(j=>j.grades.includes(grade));
  $('order').hidden=tab==='companies';
  $('order').options[0].textContent=['save','applied'].includes(tab)?'По отметке':'По дате';
+ if(mode==='new')jobs.sort((a,b)=>Date.parse(b.firstSeen)-Date.parse(a.firstSeen));
  if(order){
   const rank=j=>Math.min(...j.grades.map(g=>g==='Не указан'?99:levels.indexOf(g)*(order==='up'?1:-1)));
   jobs.sort((a,b)=>rank(a)-rank(b));
