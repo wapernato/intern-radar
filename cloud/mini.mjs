@@ -84,6 +84,8 @@ export function summary(data,jobs=catalogJobs(data),now=Date.now()){
   fresh:jobs.filter(j=>{const age=now-Date.parse(j.firstSeen);return age>=0&&age<86400000}).length,
   interns:jobs.filter(j=>j.focus||/стаж[её]р|стажиров|\bintern(ship)?\b|residency/i.test(j.title)).length,
   hh:jobs.filter(j=>/^https:\/\/(?:[\w-]+\.)*hh\.ru\//i.test(j.url)).length,
+  hirehi:jobs.filter(j=>j.url.startsWith('https://hirehi.ru/')).length,
+  linkedin:jobs.filter(j=>/^https:\/\/[a-z]+\.linkedin\.com\//.test(j.url)).length,
   checked:sites.filter(s=>s[2]).length,sources:sites.length,
   stale:!!data.verified&&!!data.syncedAt&&now-data.syncedAt>=6*3600000,
   lastCount:Object.keys(data.details||{}).length

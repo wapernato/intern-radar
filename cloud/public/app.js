@@ -61,6 +61,9 @@ async function call(body){
 }
 const listingDate=j=>Date.parse(j.published)||Date.parse(j.firstSeen)||0;
 const recent=j=>{const age=Date.now()-Date.parse(j.firstSeen);return age>=0&&age<86400000};
+const boards={hh:'hh.ru',hirehi:'HireHi',linkedin:'LinkedIn'};
+const boardLinks={hh:'https://hh.ru/',hirehi:'https://hirehi.ru/',linkedin:'https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20Intern&location=Worldwide&f_E=1'};
+function sourceLabel(j){return j.board?tag(boards[j.board],j.board+'Tag'):''}
 function ingest(jobs,rows){
  const map=new Map(rows.map(r=>[r.url,r]));
  items=jobs.map(j=>{
@@ -68,7 +71,9 @@ function ingest(jobs,rows){
   const title=j.title.replace(/^#[^#]*?(?=Стаж[её]р)/i,'').replace(/ · программа \/ стажировка$/,'').replace(/^#[\s\S]*?(?=Стаж[её]р)/i,'');
   const role=groups.find(g=>g[1].test(lower(title)))?.[0]||'Другие роли';
   const intern=j.focus||/стаж[её]р|стажиров|\bintern(ship)?\b|residency/i.test(j.title);
-  return {...j,title,role,intern,hh:/^https:\/\/(?:[\w-]+\.)*hh\.ru\//i.test(j.url)}
+  const host=new URL(j.url).hostname;
+  const board=Object.keys(boards).find(k=>{const domain={hh:'hh.ru',hirehi:'hirehi.ru',linkedin:'linkedin.com'}[k];return host===domain||host.endsWith('.'+domain)});
+  return {...j,title,role,intern,board,hh:/^https:\/\/(?:[\w-]+\.)*hh\.ru\//i.test(j.url)}
  });
  for(const r of map.values()){
   const [company,...parts]=r.title.split(' · ');
@@ -101,7 +106,7 @@ function base(){
   const key=tab==='applied'?'applied':'saved';
   return items.filter(j=>j[key]&&(tab==="applied"||!j.old)).sort((a,b)=>b[key].localeCompare(a[key]));
  }
- return items.filter(j=>!j.old&&(mode==='all'||(mode==='new'?recent(j):mode==='focus'?matchesFeed(j):mode==='hh'?j.hh:j.intern)))
+ return items.filter(j=>!j.old&&(mode==='all'||(mode==='new'?recent(j):mode==='focus'?matchesFeed(j):boards[mode]?j.board===mode:j.intern)))
 }
 function pool(){
  const words=lower($('query').value).split(/\s+/);
@@ -122,7 +127,7 @@ function byline(j){
 function card(j){
  if(tab==="applied")return profileCard(j);
  const r=reqText(j);
- return '<article data-index="'+j.i+'"><div class="top"><div class="company">'+badge(j.company)+'<div>'+esc(j.company)+byline(j)+'</div></div><button class="save '+(j.saved?'active':'')+'" data-save="'+j.i+'" aria-label="'+(j.saved?'Убрать из избранного':'В избранное')+'">'+icon('save')+'</button></div><h3>'+esc(j.title)+'</h3>'+(j.deadline?dates(j,true):'')+'<div class="tags">'+tag(j.role)+(j.hh?tag('hh.ru','hhTag'):'')+(j.old||j.grades[0]==='Не указан'?'':tag(j.grades.join(' / '),'gradeTag'))+j.langs.map(l=>tag(l)).join('')+(j.old?tag('Вне каталога'):j.intern&&!j.grades.includes('Стажёр')?tag('Стажировка','done'):'')+(j.applied?tag('Отклик · '+j.applied.slice(0,10).split('-').reverse().join('.'),'done'):'')+'</div><div class="req">'+(r?'<b>'+(j.requirements.length?'Требования':'Навыки')+' · </b>'+esc(r):'Требования смотри на сайте работодателя')+'</div><div class="actions"><button class="secondary" data-open="'+j.i+'">Подробнее</button>'+out(j)+'</div></article>'
+ return '<article data-index="'+j.i+'"><div class="top"><div class="company">'+badge(j.company)+'<div>'+esc(j.company)+byline(j)+'</div></div><button class="save '+(j.saved?'active':'')+'" data-save="'+j.i+'" aria-label="'+(j.saved?'Убрать из избранного':'В избранное')+'">'+icon('save')+'</button></div><h3>'+esc(j.title)+'</h3>'+(j.deadline?dates(j,true):'')+'<div class="tags">'+tag(j.role)+sourceLabel(j)+(j.old||j.grades[0]==='Не указан'?'':tag(j.grades.join(' / '),'gradeTag'))+j.langs.map(l=>tag(l)).join('')+(j.old?tag('Вне каталога'):j.intern&&!j.grades.includes('Стажёр')?tag('Стажировка','done'):'')+(j.applied?tag('Отклик · '+j.applied.slice(0,10).split('-').reverse().join('.'),'done'):'')+'</div><div class="req">'+(r?'<b>'+(j.requirements.length?'Требования':'Навыки')+' · </b>'+esc(r):'Требования смотри на сайте работодателя')+'</div><div class="actions"><button class="secondary" data-open="'+j.i+'">Подробнее</button>'+out(j)+'</div></article>'
 }
 function out(j){return '<a class="primary" target="_blank" rel="noopener noreferrer" href="'+esc(j.url)+'" data-out="'+j.i+'">'+(j.old||j.applied?'На сайт':'Откликнуться')+icon('arrow',16)+'</a>'}
 function draw(){
@@ -131,16 +136,20 @@ function draw(){
   const history=base();
   $('profileInfo').innerHTML='<b>Мои отклики · '+history.length+'</b><span>'+history.filter(j=>docs.get(j.url)?.resume||docs.get(j.url)?.file).length+' с резюме · '+history.filter(j=>docs.get(j.url)?.letter).length+' с письмом</span><small>'+esc(storageNotice())+'</small>';
  }
- $('heading').textContent=tab==='feed'?({new:'За 24 часа',focus:'Для тебя',hh:'hh.ru',all:'Вакансии',intern:'Стажировки'})[mode]:sections[tab];
+ $('heading').textContent=tab==='feed'?({new:'За 24 часа',focus:'Для тебя',...boards,all:'Вакансии',intern:'Стажировки'})[mode]:sections[tab];
  $('stamp').textContent='Статистика · '+stamp.slice(-5)+' ↗';
  $('nav').innerHTML=Object.entries(sections).map(([k,t])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+icon(k,22)+t+'</button>').join('');
  $('tabs').hidden=tab==='save'||tab==='applied';
- $('tabs').innerHTML=Object.entries({all:'Все',new:'Новые',focus:'Для тебя',intern:'Стажировки',hh:'hh.ru'}).map(([k,t])=>'<button data-mode="'+k+'" class="'+(mode===k?'on':'')+'">'+t+'</button>').join('');
+ $('tabs').innerHTML=Object.entries({all:'Все',new:'Новые',focus:'Для тебя',intern:'Стажировки'}).map(([k,t])=>'<button data-mode="'+k+'" class="'+(mode===k?'on':'')+'">'+t+'</button>').join('');
  $('personal').hidden=mode!=='focus'||$('tabs').hidden;
  const summary=profile?[...profile.roles,...profile.languages,...profile.grades,...(profile.intern?['Стажировки']:[])].join(' · ')||'Все вакансии':'Стандартная подборка';
  $('personal').innerHTML=icon('filter',18)+'<span>'+esc(summary)+'</span><b>Настроить</b>';
  const available=items.filter(j=>!j.old);
  const countsByMode={all:available.length,new:available.filter(recent).length,focus:available.filter(j=>matchesFeed(j)).length,intern:available.filter(j=>j.intern).length,hh:available.filter(j=>j.hh).length};
+ $('boards').hidden=$('tabs').hidden;
+ $('boards').innerHTML=Object.entries(boards).map(([k,t])=>'<button class="'+k+'Tag" data-mode="'+k+'" aria-pressed="'+(mode===k)+'">'+t+' <small>'+available.filter(j=>j.board===k).length+'</small></button>').join('');
+ $('sourceLink').hidden=!boards[mode]||$('tabs').hidden;
+ if(boards[mode]){$('sourceLink').href=boardLinks[mode];$('sourceLink').textContent='Открыть '+boards[mode]+' ↗'}
  for(const btn of $('tabs').children){
   btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
   btn.innerHTML+='<small>'+countsByMode[btn.dataset.mode]+'</small>'
@@ -182,13 +191,14 @@ function draw(){
   $('total').textContent=jobs.length;
   $('cards').innerHTML=jobs.slice(0,limit).map(card).join('');$('more').hidden=limit>=jobs.length
  }
- if(!jobs.length)$('cards').innerHTML='<div class="empty">'+(tab==='save'&& !base().length?'Нажми на закладку в карточке, чтобы сохранить вакансию.':tab==='applied'&&!base().length?'После отправки заявки открой «Подробнее» и нажми «Я откликнулся».':'Совпадений нет. Измени запрос или фильтры.')+'</div>';
+ if(!jobs.length&&boards[mode]&&!available.some(j=>j.board===mode))$('cards').innerHTML='<div class="empty">Сейчас нет проверенных вакансий с '+boards[mode]+'. Можно посмотреть выдачу на сайте.</div>';
+ else if(!jobs.length)$('cards').innerHTML='<div class="empty">'+(tab==='save'&& !base().length?'Нажми на закладку в карточке, чтобы сохранить вакансию.':tab==='applied'&&!base().length?'После отправки заявки открой «Подробнее» и нажми «Я откликнулся».':'Совпадений нет. Измени запрос или фильтры.')+'</div>';
 }
 const closeBtn='<button class="icon" aria-label="Закрыть" data-close>'+icon('x')+'</button>';
 function show(html){$('inside').innerHTML=html;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0;tg?.BackButton?.show()}
 function detail(j){
  selected=j;
- show('<div class="row"><div class="company">'+badge(j.company)+esc(j.company)+'</div>'+closeBtn+'</div><h2>'+esc(j.title)+'</h2>'+dates(j)+'<div class="tags">'+tag(j.role)+(j.hh?tag('hh.ru','hhTag'):'')+(j.old?'':tag(j.grades.join(' / '),'gradeTag'))+j.langs.map(l=>tag(l)).join('')+(j.applied?tag('Отклик отправлен','done'):'')+'</div><strong>Требования</strong>'+(j.requirements.length?'<ul>'+j.requirements.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<div class="muted">Условия не удалось извлечь. Уточни их у работодателя.</div>')+(j.skills.length?'<div class="tags">'+j.skills.map(t=>tag(t)).join('')+'</div>':'')+out(j)+(j.applied?materialButton(j):'')+'<button class="secondary" data-apply="'+j.i+'">'+(j.applied?'Снять отметку об отклике':icon('check')+'Я откликнулся')+'</button><small class="muted">Заявка отправляется на сайте. Отметка сохраняется только в Радаре.</small>')
+ show('<div class="row"><div class="company">'+badge(j.company)+esc(j.company)+'</div>'+closeBtn+'</div><h2>'+esc(j.title)+'</h2>'+dates(j)+'<div class="tags">'+tag(j.role)+sourceLabel(j)+(j.old?'':tag(j.grades.join(' / '),'gradeTag'))+j.langs.map(l=>tag(l)).join('')+(j.applied?tag('Отклик отправлен','done'):'')+'</div><strong>Требования</strong>'+(j.requirements.length?'<ul>'+j.requirements.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<div class="muted">Условия не удалось извлечь. Уточни их у работодателя.</div>')+(j.skills.length?'<div class="tags">'+j.skills.map(t=>tag(t)).join('')+'</div>':'')+out(j)+(j.applied?materialButton(j):'')+'<button class="secondary" data-apply="'+j.i+'">'+(j.applied?'Снять отметку об отклике':icon('check')+'Я откликнулся')+'</button><small class="muted">Заявка отправляется на сайте. Отметка сохраняется только в Радаре.</small>')
 }
 function filter(){
  let rank=$('grade').value;
@@ -410,7 +420,7 @@ $('stamp').onclick=()=>{
  const section=(name,rows)=>'<h3>'+name+'</h3><div class="statList">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>';
  const stale=metrics.stale||(live.length>0&&live.every(j=>Date.parse(j.checked)<=Date.now()-21600000));
  const catalog=stale?'<div class="muted">Последняя проверка устарела. В последнем сборе было вакансий · '+esc(metrics.lastCount??live.length)+'</div>':
- section('Каталог',[['Вакансии',live.length],['Новые за 24 часа',live.filter(recent).length],['Стажировки',live.filter(j=>j.intern).length],['На hh.ru',live.filter(j=>j.hh).length],['Компании с вакансиями',new Set(live.map(j=>j.company)).size]]);
+ section('Каталог',[['Вакансии',live.length],['Новые за 24 часа',live.filter(recent).length],['Стажировки',live.filter(j=>j.intern).length],...Object.entries(boards).map(([k,t])=>[t,live.filter(j=>j.board===k).length]),['Компании с вакансиями',new Set(live.map(j=>j.company)).size]]);
  show('<div class="row"><h2>Статистика</h2>'+closeBtn+'</div><div class="muted">Последний сбор · '+esc(stamp)+' МСК</div>'+catalog+
  section('Мой профиль',[['Отклики',items.filter(j=>j.applied).length],['В избранном сейчас',live.filter(j=>j.saved).length],['Для тебя',live.filter(j=>matchesFeed(j)).length]])+
  (metrics.sources?'<small class="muted">Прочитано страниц · '+esc(metrics.checked)+' из '+esc(metrics.sources)+'</small>':''))

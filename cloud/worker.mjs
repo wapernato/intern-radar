@@ -91,7 +91,7 @@ export async function receive(env,u){
   const live=new Set(vacancies(data).map(j=>j.url));
   body='<b>Статистика Радара</b>\n'+esc(data.stamp)+' МСК\n\n'+
    (stats.stale?'Проверка устарела. В последнем сборе было вакансий · '+stats.lastCount+'\nКарточки скрыты до повторной проверки.':
-    'Вакансии · '+stats.total+'\nНовые за 24 часа · '+stats.fresh+'\nСтажировки · '+stats.interns+'\nНа hh.ru · '+stats.hh+'\nКомпании с вакансиями · '+stats.companies)+
+    'Вакансии · '+stats.total+'\nНовые за 24 часа · '+stats.fresh+'\nСтажировки · '+stats.interns+'\nНа hh.ru · '+stats.hh+'\nНа HireHi · '+stats.hirehi+'\nНа LinkedIn · '+stats.linkedin+'\nКомпании с вакансиями · '+stats.companies)+
    '\nПрочитано страниц · '+stats.checked+' из '+stats.sources+
    '\n\n<b>Мой профиль</b>\nОтклики · '+mine.results.filter(r=>r.applied).length+
    '\nВ избранном сейчас · '+mine.results.filter(r=>r.saved&&live.has(r.url)).length+

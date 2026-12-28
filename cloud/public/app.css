@@ -142,3 +142,14 @@ article .dates{margin:0;color:var(--green);opacity:1;font-weight:550}#hero:after
 .statList div{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
 .statList div+div{border-top:1px solid var(--line)}
 .statList b{color:var(--accent);font-variant-numeric:tabular-nums}
+#boards{display:flex;gap:7px;margin:0 0 12px}
+#boards button{flex:1;min-height:36px;font-size:13px;border-radius:11px;border:1px solid transparent}
+#boards button[aria-pressed=true]{border-color:currentColor}
+#boards small{font-size:11px}
+.hirehiTag,.tag.hirehiTag{color:#6941bf;background:#834eef18}
+.linkedinTag,.tag.linkedinTag{color:#0864ac;background:#0a79d219}
+.dark .hirehiTag{color:#c4a4ff}
+.dark .linkedinTag{color:#89cbff}
+.dark #boards .hhTag{color:#ffa3a8}
+#sourceLink{margin:0 0 12px;color:var(--accent);font-size:13px;font-weight:600}
+@media(max-width:480px){#tabs{grid-template-columns:repeat(4,auto)}}
