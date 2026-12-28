@@ -602,5 +602,23 @@
     "url": "https://career.habr.com/companies/t1-integration/vacancies",
     "label": "Т1 Интеграция · Хабр Карьера",
     "backup": "habr-t1"
+  },
+  {
+    "company": "HireHi",
+    "label": "HireHi · стажировки",
+    "backup": "hirehi",
+    "url": "https://hirehi.ru/?level=intern"
+  },
+  {
+    "company": "HireHi",
+    "label": "HireHi · вакансии",
+    "backup": "hirehi",
+    "url": "https://hirehi.ru/"
+  },
+  {
+    "company": "LinkedIn",
+    "label": "LinkedIn · IT-стажировки",
+    "url": "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20Intern&location=Worldwide&f_E=1&sortBy=DD",
+    "aggregator": "linkedin"
   }
 ]

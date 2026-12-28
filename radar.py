@@ -218,6 +218,18 @@ def backup_result(i,offline):
         if not offline:
             fetch(i)
         page=Page((CACHE/str(i)).read_text())
+        if SOURCES[i]['backup']=='hirehi':
+            links={}
+            for pos,_,path in page.links:
+                if not re.fullmatch(r'/(development|qa|analytics|devops|security|data-science|design)/[\w-]+-\d+',path):continue
+                fields=page.lines[pos:pos+6]
+                if len(fields)<5 or fields[0].lower() in ('яндекс','yandex'):continue
+                company,title=fields[0],fields[2]
+                if len(company)>100 or len(title)>220:continue
+                if fields[4].lower()=='intern':title='Стажёр · '+title
+                url='https://hirehi.ru'+path
+                links[url]=(company+' · '+title,url)
+            return ({ } if links else None,'HireHi · '+str(len(links))),links
         if SOURCES[i]['backup']=='habr-t1':
             links=t1_habr(page)
             items={u:dict(company='T1',title=t,url=u,note='Т1 Интеграция · Хабр Карьера')
@@ -248,6 +260,11 @@ def collect(offline):
             fallback.append(i)
             continue
         data,error = catalog.snapshot(i)
+        if SOURCES[i].get('aggregator')=='linkedin':
+            cards=data.get('listings',[])
+            listings[i]={j['url']:(j['company']+' · '+j['title'],j['url']) for j in cards if j.get('company') and j.get('title') and j['company'].lower() not in ('яндекс','yandex')}
+            results[i]=({} if listings[i] else None,'LinkedIn · '+str(len(listings[i])))
+            continue
         if data:
             try:
                 items,_ = parse(i,catalog.as_html(data),data['url'])

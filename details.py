@@ -4,9 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json,re,time,subprocess
 from urllib.parse import urlsplit
-from radar import Page
+from radar import Page,SOURCES
 
-HOSTS=set('career.avito.com career.ostrovok.ru careers.croc.ru careers.kaspersky.ru cloud.ru generationx5.tech hh.ru ibs.ru internship.vk.company job.2gis.ru job.beeline.ru job.goldapple.ru job.lamoda.ru job.megafon.ru job.mts.ru join.lesta.team magnit.tech rabota.sber.ru www.aviasales.ru www.dns-tech.ru x5.tech yandex.ru'.split())
+HOSTS=set('hirehi.ru career.avito.com career.ostrovok.ru careers.croc.ru careers.kaspersky.ru cloud.ru generationx5.tech hh.ru ibs.ru internship.vk.company job.2gis.ru job.beeline.ru job.goldapple.ru job.lamoda.ru job.megafon.ru job.mts.ru join.lesta.team magnit.tech rabota.sber.ru www.aviasales.ru www.dns-tech.ru x5.tech yandex.ru'.split())
 heading=re.compile(r'^(?:требования(?: к (?:кандидат[ау]|соискателю|опыту|специалисту))?|(?:мы |кого мы |кого )?(?:жд[её]м|ожидаем|ищем)(?: от (?:вас|тебя))?.{0,55}|(?:что |нам |для нас |что для нас |какие навыки )?(?:важно|нужно|необходимо|потребуется|понадобится|пригодится).{0,45}|у (?:вас|тебя) есть|ты нам подходишь.{0,30}|мы рассчитываем.{0,35}|наш кандидат|ваш опыт|requirements|qualifications)[:：? .]*$',re.I)
 stop=re.compile(r'^(?:будет (?:плюсом|преимуществом)|преимуществом|условия|плюсом|задачи|откликнуться|мы предлагаем|что мы предлагаем|что предлагаем|что (?:тебя|вас) жд[её]т|почему |мы да[её]м|предлагаем|что предстоит|узнать больше|мы гарантируем|ключевые навыки|чем предстоит|о команде|контакты|дополнительно|как проходит|бонусы|твои задачи|мы жд[её]м тебя в|похожие вакансии|оставить заявку|политика |что вы получите|взамен|со своей стороны)',re.I)
 closed=re.compile('вакансия (?:в архиве|закрыта|неактуальна|больше не доступна|снята с публикации)|вакансия уже закрыта|объявление в архиве|набор закрыт|при[её]м заявок заверш[её]н',re.I)
@@ -57,6 +57,12 @@ def parse_detail(raw,url):
         if not p.fragment or marker not in raw:return {}
         raw=raw.split(marker,1)[1].split('data-tooltip-hook=',1)[0].split('<!-- /allrecords -->')[0]
     lines=Page(raw).lines
+    if p.hostname=='hirehi.ru':
+        if not lines or 'HireHi' not in lines[0] or 'грейд' not in lines or 'Отклик' not in lines:return {}
+        start=lines.index('грейд')
+        lines=lines[start:start+65]
+        if 'Отклик' not in lines[:35] or any('архив' in t.lower() for t in lines[:20]):return {}
+        lines.append('Откликнуться')
     out=status(raw,lines)
     if not out or p.hostname=='www.aviasales.ru':return out
     for i,line in enumerate(lines):
@@ -81,6 +87,27 @@ def parse_detail(raw,url):
     return out
 
 def enrich(data):
+    linked={}
+    for i,source in enumerate(SOURCES):
+        if source.get('aggregator')!='linkedin':continue
+        f=Path('.cache/browser-'+str(i)+'.json')
+        if not f.exists() or time.time()-f.stat().st_mtime>900:continue
+        for j in json.loads(f.read_text()).get('listings',[]):
+            if not any(re.match(r'^(apply|подать заявку|откликнуться)\b',a,re.I) for a in j['actions']):continue
+            if re.search('no longer accepting|приём заявок прекращён|больше не принима',j['text'],re.I):continue
+            d=status(json.dumps({k:j.get(k) for k in ('datePosted','validThrough')}),[j['text'],'Apply now'])
+            if d:linked[j['url']]=d
+    employers={}
+    for key in ('HireHi','LinkedIn'):
+        if key not in data['companies']:continue
+        for url,(full,_) in data['companies'][key]['jobs'].items():
+            company,_,title=full.partition(' · ')
+            if not title or not is_it(title):continue
+            if key=='LinkedIn' and url not in linked:continue
+            employers[url]=(company,title)
+        data['companies'][key]['jobs']={}
+    for url,(company,title) in employers.items():
+        data['companies'].setdefault(company,dict(sites=[],jobs={}))['jobs'][url]=[title,url]
     groups=defaultdict(lambda:defaultdict(list))
     titles={j["url"]:j["title"] for j in data["matches"]}
     for c in data['companies'].values():
@@ -103,11 +130,12 @@ def enrich(data):
                     if d:result[url]=d
             time.sleep(.45)
         return result
-    meta={}
+    meta={u:d for u,d in linked.items() if u in employers}
     with ThreadPoolExecutor(7) as pool:
         for part in pool.map(visit,sorted(groups.values(),key=len,reverse=True)):meta.update(part)
     for c in data['companies'].values():
         c['jobs']={k:j for k,j in c['jobs'].items() if j[1] in meta}
+    data['companies']={name:c for name,c in data['companies'].items() if c['sites'] or c['jobs']}
     data['matches']=[j for j in data['matches'] if j['url'] in meta]
     data['details']=meta
     data['verified']=True
