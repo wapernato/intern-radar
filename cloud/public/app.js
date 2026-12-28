@@ -79,7 +79,7 @@ function ingest(jobs,rows){
  items.sort((a,b)=>listingDate(b)-listingDate(a)||Number(!!b.requirements.length)-Number(!!a.requirements.length));
  items.forEach((j,i)=>j.i=i)
 }
-let dbName,original=[],docs=new Map(),localReady=false;
+let metrics={},dbName,original=[],docs=new Map(),localReady=false;
 async function load(){
  if(busy||$('sheet').open)return;
  busy=true;$('reload').disabled=true;
@@ -89,7 +89,7 @@ async function load(){
   $('notify').hidden=!levels.length;
   dbName=d.scope==='owner'?'radar-materials-v1':'radar-materials-v2-'+d.scope;
   await readMaterials(d.rows);
-  original=d.jobs;stamp=d.stamp;ingest(d.jobs,d.rows);
+  metrics=d.stats||{};original=d.jobs;stamp=d.stamp;ingest(d.jobs,d.rows);
   $('app').hidden=$('nav').hidden=false;$('wait').hidden=true;draw();
  }catch(e){
   if(!$('app').hidden)toast(e.message);
@@ -132,7 +132,7 @@ function draw(){
   $('profileInfo').innerHTML='<b>Мои отклики · '+history.length+'</b><span>'+history.filter(j=>docs.get(j.url)?.resume||docs.get(j.url)?.file).length+' с резюме · '+history.filter(j=>docs.get(j.url)?.letter).length+' с письмом</span><small>'+esc(storageNotice())+'</small>';
  }
  $('heading').textContent=tab==='feed'?({new:'За 24 часа',focus:'Для тебя',hh:'hh.ru',all:'Вакансии',intern:'Стажировки'})[mode]:sections[tab];
- $('stamp').textContent='Обновлено в '+stamp.slice(-5)+' МСК';
+ $('stamp').textContent='Статистика · '+stamp.slice(-5)+' ↗';
  $('nav').innerHTML=Object.entries(sections).map(([k,t])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+icon(k,22)+t+'</button>').join('');
  $('tabs').hidden=tab==='save'||tab==='applied';
  $('tabs').innerHTML=Object.entries({all:'Все',new:'Новые',focus:'Для тебя',intern:'Стажировки',hh:'hh.ru'}).map(([k,t])=>'<button data-mode="'+k+'" class="'+(mode===k?'on':'')+'">'+t+'</button>').join('');
@@ -404,3 +404,14 @@ function editMaterials(j){
   }catch{error.textContent='Не удалось сохранить. Проверь свободное место на устройстве.';save.disabled=false}
  }
 }
+
+$('stamp').onclick=()=>{
+ const live=items.filter(j=>!j.old);
+ const section=(name,rows)=>'<h3>'+name+'</h3><div class="statList">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>';
+ const stale=metrics.stale||(live.length>0&&live.every(j=>Date.parse(j.checked)<=Date.now()-21600000));
+ const catalog=stale?'<div class="muted">Последняя проверка устарела. В последнем сборе было вакансий · '+esc(metrics.lastCount??live.length)+'</div>':
+ section('Каталог',[['Вакансии',live.length],['Новые за 24 часа',live.filter(recent).length],['Стажировки',live.filter(j=>j.intern).length],['На hh.ru',live.filter(j=>j.hh).length],['Компании с вакансиями',new Set(live.map(j=>j.company)).size]]);
+ show('<div class="row"><h2>Статистика</h2>'+closeBtn+'</div><div class="muted">Последний сбор · '+esc(stamp)+' МСК</div>'+catalog+
+ section('Мой профиль',[['Отклики',items.filter(j=>j.applied).length],['В избранном сейчас',live.filter(j=>j.saved).length],['Для тебя',live.filter(j=>matchesFeed(j)).length]])+
+ (metrics.sources?'<small class="muted">Прочитано страниц · '+esc(metrics.checked)+' из '+esc(metrics.sources)+'</small>':''))
+};

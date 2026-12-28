@@ -137,3 +137,8 @@ article .dates{margin:0;color:var(--green);opacity:1;font-weight:550}#hero:after
 #tabs{flex-wrap:wrap}
 @media(max-width:480px){#tabs{display:grid;grid-template-columns:auto auto auto auto auto}#tabs button{flex-direction:column;gap:1px;font-size:12px;padding:4px 0}#tabs small{font-size:11px}}
 @media(max-width:355px){#tabs button{font-size:11px}}
+#stamp{display:block;color:white;font-size:12px;line-height:1.55;text-align:left}
+.statList{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:0 14px}
+.statList div{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.statList div+div{border-top:1px solid var(--line)}
+.statList b{color:var(--accent);font-variant-numeric:tabular-nums}
