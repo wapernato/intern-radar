@@ -136,3 +136,14 @@ company.jobs.open=removed;data.details[removed[1]]={checked:new Date(now+10000).
 await sync();
 assert.ok(orig);
 assert.equal(readTest().details[removed[1]].firstSeen,orig);
+const {summary}=await import('./mini.mjs');
+for(const c of ['/stats','/status','/statistics','s:0']){
+ const stats=await call(c);
+ assert.match(stats.text,/Статистика Радара/);
+ assert.match(stats.text,/Отклики · 1/);
+ assert.equal(stats.message_id,undefined);
+}
+await receive(env,{update_id:++id,message:{...msg,text:'Статистика'}});
+assert.match(sent.at(-1).text,/Статистика Радара/);
+const expired={...readTest(),syncedAt:Date.now()-7*3600000};
+assert.equal(summary(expired).stale,true);

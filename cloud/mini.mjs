@@ -61,6 +61,11 @@ export async function mini(req,env,read){
  }else if(action!=='load')return json({},400);
  const rows=(await db.prepare('SELECT title,url,applied,saved FROM user_cards WHERE uid=? AND (applied IS NOT NULL OR saved IS NOT NULL)').bind(uid).all()).results;
  if(action!=='load')return json({rows});
+ const jobs=catalogJobs(catalog);
+ const stats=summary(catalog,jobs);
+ return json({jobs,rows,stats,stamp:catalog.stamp,levels,scope:uid===1?"owner":String(-uid),alerts:await prefs(db,uid),profile:await feedSettings(db,undefined,uid)});
+}
+export function catalogJobs(catalog){
  const jobs=[],seen=new Set(),matches=new Map(catalog.matches.map(j=>[j.url,j.title]));
  for(const [company,c] of Object.entries(catalog.companies)){
   if(c.last_success)continue;
@@ -70,5 +75,17 @@ export async function mini(req,env,read){
    jobs.push({company,title:matches.get(url)||title,url,focus:matches.has(url),...catalog.details?.[url],grades:grades(matches.get(url)||title)});
   }
  }
- return json({jobs,rows,stamp:catalog.stamp,levels,scope:uid===1?"owner":String(-uid),alerts:await prefs(db,uid),profile:await feedSettings(db,undefined,uid)});
+ return jobs;
+}
+export function summary(data,jobs=catalogJobs(data),now=Date.now()){
+ const sites=Object.values(data.companies).flatMap(c=>c.sites||[]);
+ return {
+  total:jobs.length,companies:new Set(jobs.map(j=>j.company)).size,
+  fresh:jobs.filter(j=>{const age=now-Date.parse(j.firstSeen);return age>=0&&age<86400000}).length,
+  interns:jobs.filter(j=>j.focus||/стаж[её]р|стажиров|\bintern(ship)?\b|residency/i.test(j.title)).length,
+  hh:jobs.filter(j=>/^https:\/\/(?:[\w-]+\.)*hh\.ru\//i.test(j.url)).length,
+  checked:sites.filter(s=>s[2]).length,sources:sites.length,
+  stale:!!data.verified&&!!data.syncedAt&&now-data.syncedAt>=6*3600000,
+  lastCount:Object.keys(data.details||{}).length
+ }
 }

@@ -1,10 +1,10 @@
 import {grades,prefs,savePrefs} from './grades.mjs';
-import {mini,account} from './mini.mjs';
+import {mini,account,summary} from './mini.mjs';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const btn=(text,callback_data)=>({text,callback_data});
 const link=(text,url)=>({text,url});
 const lower=s=>s.toLowerCase().replaceAll('ё','е');
-const nav=env=>[[{text:'Открыть Радар',web_app:{url:env.APP_URL}}],[btn('Компании','c:0'),btn('Стажировки','m:0')],[btn('Мои отклики','a:0'),btn('Статус','s:0')],[btn('Поиск и помощь','h:0')]];
+const nav=env=>[[{text:'Открыть Радар',web_app:{url:env.APP_URL}}],[btn('Компании','c:0'),btn('Стажировки','m:0')],[btn('Мои отклики','a:0'),btn('Статистика','s:0')],[btn('Поиск и помощь','h:0')]];
 const valid=u=>typeof u==='string' && /^https:\/\/[^/\s]+\//i.test(u) && u.length<1400;
 async function api(env,method,args){
  const r=await fetch('https://api.telegram.org/bot'+env.BOT_TOKEN+'/'+method,{
@@ -63,16 +63,16 @@ export async function receive(env,u){
  if(cb)await api(env,'answerCallbackQuery',{callback_query_id:cb.id}).catch(()=>{});
  if(await db.prepare('SELECT id FROM seen WHERE id=?').bind(u.update_id).first())return;
  const text=(m.text||'').trim();
- const cmd=text.split(/\s+/)[0].split('@')[0];
+ const cmd=lower(text.split(/\s+/)[0].split('@')[0]);
  const q=text.startsWith('/')?(cmd==='/search'?text.slice(7).trim():''):text;
  if(!cb && new TextEncoder().encode(q).length>52)return send(env,'Сократи запрос до 26 русских букв.');
- const action=cb?.data||(q?'q:0:'+q:({'/companies':'c:0','/matches':'m:0','/applied':'a:0','/status':'s:0'}[cmd]||'h:0'));
+ const action=cb?.data||(/^(?:📊\s*)?(?:статистика|статус|stats)$/iu.test(text)||['/stats','/statistics','/status'].includes(cmd)?'s:0':q?'q:0:'+q:({'/companies':'c:0','/matches':'m:0','/applied':'a:0','/status':'s:0'}[cmd]||'h:0'));
  const [mode,p,...rest]=action.split(':'),n=Number(p),arg=rest.join(':');
  if(!Number.isSafeInteger(n)||n<0)return;
  const data=await read(db);
  if(!data)return send(env,'Каталог пока загружается.');
  const names=Object.keys(data.companies).sort((a,b)=>a.localeCompare(b,'ru'));
- const sites=Object.values(data.companies).flatMap(c=>c.sites);
+
  let body='',rows=[],jobs=[],size=5,total=0,mid=cb?m.message_id:undefined;
  if(!cb&&cmd==='/stop'){
   await savePrefs(db,[],uid);
@@ -85,10 +85,19 @@ export async function receive(env,u){
   body=(row.applied?'✅ Отклик сохранён. Резюме и письмо можно добавить в разделе «Профиль» в Радаре.':'Отметка снята')+'\n'+esc(row.title);
   rows=await cards(db,[[row.title,row.url]],uid);mid=undefined;
  }else if(mode==='s'){
-  body='Последняя сборка · '+esc(data.stamp)+' МСК\nПрочитано страниц · '+sites.filter(s=>s[2]).length+' из '+sites.length+
-   '\nСтажировок по направлениям · '+data.matches.length+'\nСбор каждые 3 часа. Уведомления по грейдам · '+((await prefs(db,uid)).join(', ')||'выключены')+'.';
+  mid=undefined;
+  const stats=summary(data);
+  const mine=await db.prepare('SELECT url,applied,saved FROM user_cards WHERE uid=? AND (applied IS NOT NULL OR saved IS NOT NULL)').bind(uid).all();
+  const live=new Set(vacancies(data).map(j=>j.url));
+  body='<b>Статистика Радара</b>\n'+esc(data.stamp)+' МСК\n\n'+
+   (stats.stale?'Проверка устарела. В последнем сборе было вакансий · '+stats.lastCount+'\nКарточки скрыты до повторной проверки.':
+    'Вакансии · '+stats.total+'\nНовые за 24 часа · '+stats.fresh+'\nСтажировки · '+stats.interns+'\nНа hh.ru · '+stats.hh+'\nКомпании с вакансиями · '+stats.companies)+
+   '\nПрочитано страниц · '+stats.checked+' из '+stats.sources+
+   '\n\n<b>Мой профиль</b>\nОтклики · '+mine.results.filter(r=>r.applied).length+
+   '\nВ избранном сейчас · '+mine.results.filter(r=>r.saved&&live.has(r.url)).length+
+   '\nУведомления · '+((await prefs(db,uid)).join(', ')||'выключены');
  }else if(mode==='h'){
-  body='Открой Радар, чтобы посмотреть IT-вакансии и настроить вкладку «Для тебя». Колокольчик открывает настройки уведомлений. /stop отключает их.\n\nНапиши должность или компанию, например «Python».\n/matches — стажировки\n/companies — компании\n/applied — мои отклики\n/status — последняя проверка\n\nОтправь заявку на сайте и нажми «Я откликнулся».';
+  body='Открой Радар, чтобы посмотреть IT-вакансии и настроить вкладку «Для тебя». Колокольчик открывает настройки уведомлений. /stop отключает их.\n\nНапиши должность или компанию, например «Python».\n/matches — стажировки\n/companies — компании\n/applied — мои отклики\n/stats — статистика каталога и откликов\n\nОтправь заявку на сайте и нажми «Я откликнулся».';
  }else if(mode==='c'){
   body='Выбери компанию';size=12;total=names.length;
   const buttons=names.slice(n*size,(n+1)*size).map((name,i)=>btn(name.slice(0,22)+' · '+Object.keys(data.companies[name].jobs).length,'j:0:'+(n*size+i)));
